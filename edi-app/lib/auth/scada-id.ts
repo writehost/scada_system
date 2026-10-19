@@ -94,6 +94,27 @@ export async function exchangeCode(cfg: ScadaIdConfig, code: string, verifier: s
   return (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; error?: string; error_description?: string }
 }
 
+export async function exchangePassword(cfg: ScadaIdConfig, username: string, password: string, totp?: string) {
+  const body = new URLSearchParams({
+    grant_type: "password",
+    client_id: cfg.clientId,
+    client_secret: cfg.clientSecret,
+    username,
+    password,
+    scope: "openid",
+  })
+  const code = (totp || "").replace(/\s/g, "")
+  if (code) body.set("totp", code)
+  const res = await fetch(`${cfg.issuer.replace(/\/$/, "")}/protocol/openid-connect/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  })
+  return (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; error?: string; error_description?: string }
+}
+
 export async function resolvePermissions(cfg: ScadaIdConfig, accessToken: string): Promise<ScadaIdPermissions> {
   const res = await fetch(
     `${cfg.apiUrl.replace(/\/$/, "")}/api/v1/permissions/resolve?application=${SCADA_ID_APPLICATION}`,
