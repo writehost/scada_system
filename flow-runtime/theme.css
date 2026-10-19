@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+:root{
+ --red-ui-primary-background:#080a0a;--red-ui-secondary-background:#101412;--red-ui-secondary-background-inactive:#0b0e0c;--red-ui-secondary-background-hover:#1b211c;--red-ui-secondary-background-selected:#26331a;
+ --red-ui-primary-text-color:#ecefe9;--red-ui-secondary-text-color:#a3aba2;--red-ui-secondary-text-color-inactive:#8a928a;--red-ui-secondary-text-color-selected:#ecefe9;--red-ui-secondary-text-color-hover:#c6f432;
+ --red-ui-primary-color:#ecefe9;--red-ui-secondary-color:#a3aba2;--red-ui-primary-border-color:#242b25;--red-ui-secondary-border-color:#252d27;
+ --red-ui-header-background:#090c0a;--red-ui-header-text-color:#ecefe9;--red-ui-header-menu-color:#ecefe9;--red-ui-header-accent:#c6f432;
+ --red-ui-header-button-background:#111713;--red-ui-header-button-background-hover:#202c16;--red-ui-header-button-border:#293226;--red-ui-header-menu-background:#111713;
+ --red-ui-primary-font:Geist,system-ui,sans-serif;--red-ui-monospace-font:'Geist Mono',monospace;
+ --red-ui-form-background:#101412;--red-ui-form-text-color:#ecefe9;--red-ui-form-input-background:#0b100d;--red-ui-form-input-border-color:#2b352d;--red-ui-form-input-border-selected-color:#c6f432;--red-ui-form-placeholder-color:#727d72;
+ --red-ui-deploy-button-background:#c6f432;--red-ui-deploy-button-background-hover:#d8ff65;--red-ui-deploy-button-color:#101609;--red-ui-deploy-button-border-color:#c6f432;--red-ui-deploy-button-background-disabled:#202b17;--red-ui-deploy-button-color-disabled:#91a86a;
+ --red-ui-palette-content-background:#0a0e0b;--red-ui-palette-header-background:#111712;--red-ui-palette-header-color:#a3aba2;
+ --red-ui-node-border:#3c493b;--red-ui-node-label-color:#ecefe9;--red-ui-node-selected-color:#c6f432;--red-ui-node-port-background:#a7bb86;--red-ui-node-port-background-hover:#c6f432;--red-ui-node-icon-color:#c6f432;
+ --red-ui-node-config-background:#1c251c;--red-ui-node-icon-background-color:#0c120b;--red-ui-link-color:#7f9857;--red-ui-link-link-color:#7f9857;--red-ui-node-port-label-color:#ecefe9;
+ --red-ui-list-item-background:#101412;--red-ui-list-item-background-hover:#1b241a;--red-ui-list-item-background-selected:#26331a;--red-ui-list-item-color:#ecefe9;
+ --red-ui-debug-message-background:#0c100d;--red-ui-debug-message-text-color:#dce5d8;--red-ui-debug-message-border:#253023;--red-ui-debug-message-text-color-meta:#8a928a;
+ --red-ui-workspace-button-background:#141c14;--red-ui-workspace-button-color:#c9d4c3;--red-ui-workspace-button-background-primary:#c6f432;--red-ui-workspace-button-color-primary:#0a0e07;
+ --red-ui-text-color-link:#c6f432;--red-ui-text-color-error:#ff9c8c;--red-ui-text-color-warning:#f5b841;--red-ui-tab-text-color-active:#c6f432;
+ color-scheme:dark;
+}
+body{font-family:Geist,system-ui,sans-serif;background:#060708;color:#ecefe9}
+.red-ui-workspace-chart-background{fill:#070a08!important}.red-ui-workspace-chart-grid-line{stroke:#ffffff0d!important;fill:none!important}
+.red-ui-palette-label,.red-ui-node-label{color:#ecefe9!important}.scada-inspector{padding:14px;overflow:auto;height:100%;box-sizing:border-box}.scada-inspector nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}.scada-inspector button{background:#172014;color:#c6f432;border:1px solid #35452c;border-radius:6px;padding:7px;cursor:pointer}.scada-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px 'Geist Mono',monospace}.scada-inspector h3{font-size:15px;color:#c6f432}
+#red-ui-header{border-bottom:1px solid #ffffff12;box-shadow:0 8px 30px #0005}
+#red-ui-main-container{top:98px!important;bottom:204px!important}
+.red-ui-palette-node{border-radius:9px!important;box-shadow:inset 0 1px 0 #ffffff0c,0 4px 14px #0004;color:#ecefe9!important}
+.red-ui-palette-node-label{color:#ecefe9!important}.red-ui-flow-node-label{fill:#ecefe9!important}
+.red-ui-flow-node{rx:10;ry:10}.red-ui-flow-node-selected{filter:drop-shadow(0 0 6px #c6f43255)}
+#red-ui-workspace-chart{background-color:#070a08!important;background-image:radial-gradient(#ffffff12 .8px,transparent .8px);background-size:22px 22px}
+.scada-toolbar{position:absolute;top:48px;left:0;right:0;height:50px;display:flex;align-items:center;gap:8px;padding:0 14px;box-sizing:border-box;background:#0b100df2;border-bottom:1px solid #ffffff12;z-index:10;font:12px Geist,system-ui,sans-serif}
+.scada-toolbar a,.scada-toolbar button,.scada-console button,.scada-dialog button{color:#c9d4c3;background:#141b15;border:1px solid #ffffff1c;border-radius:7px;padding:7px 10px;font:inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
+.scada-toolbar a.active,.scada-toolbar button.primary,.scada-dialog button.primary{color:#101609;background:#c6f432;border-color:#c6f432;box-shadow:0 0 18px #c6f43222}
+.scada-runtime-state{margin-left:auto;color:#c6f432;font-family:'Geist Mono',monospace;font-size:11px;white-space:nowrap}
+.scada-console{position:absolute;left:0;right:0;bottom:0;height:204px;background:#080c09;border-top:1px solid #ffffff18;display:flex;flex-direction:column;font:11px 'Geist Mono',monospace}
+.scada-console header{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid #ffffff0c;min-height:30px}.scada-console header strong{color:#c6f432;margin-right:12px;font:500 12px Geist,sans-serif}.scada-console input{background:#101713;border:1px solid #ffffff18;color:#ecefe9;border-radius:6px;padding:6px 9px;font:11px Geist,sans-serif;width:200px}.scada-console header small{margin-left:auto;color:#8a928a}
+.scada-console-rows{overflow:auto;flex:1;padding:4px 10px}.scada-log{display:grid;grid-template-columns:90px 54px 180px 1fr;gap:10px;padding:5px 4px;color:#acb8a5;border-bottom:1px solid #ffffff06}.scada-log button{padding:0;border:0;text-align:left;background:none;overflow:hidden;text-overflow:ellipsis}.scada-log pre{font:inherit;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.scada-log.error{color:#ff9c8c}.scada-log.warn{color:#f5b841}.scada-log time{color:#738370}.scada-console .empty{padding:24px;color:#80917a}
+.scada-dialog{background:#101612;color:#ecefe9;border:1px solid #ffffff25;border-radius:16px;padding:26px;max-height:82vh;width:min(700px,calc(100vw - 80px));box-shadow:0 20px 100px #000a;font:14px Geist,sans-serif}.scada-dialog::backdrop{background:#000a;backdrop-filter:blur(6px)}.scada-dialog h2{margin:0 0 16px;font-size:24px;font-weight:500}.scada-dialog p{color:#a3aba2;line-height:1.6}.scada-dialog label{display:block;margin:12px 0;color:#a3aba2}.scada-dialog input,.scada-dialog textarea,.scada-dialog select{display:block;box-sizing:border-box;width:100%;background:#080e09;border:1px solid #ffffff25;color:#ecefe9;border-radius:8px;padding:10px;font:13px 'Geist Mono',monospace}.scada-dialog textarea{height:220px;resize:vertical}.scada-dialog footer{display:flex;gap:10px;margin-top:18px}.scada-dialog .row{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid #ffffff14;padding:12px 0}.scada-dialog .error{color:#ff9c8c;white-space:pre-wrap}.scada-dialog code{font:12px 'Geist Mono',monospace}
+.scada-code-locked [data-palette-type="function"],.scada-code-locked [data-palette-type^="OpcUa-"]{display:none!important}.scada-node-flash .red-ui-flow-node{stroke:#c6f432!important;stroke-width:3!important;filter:drop-shadow(0 0 8px #c6f43288)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #c6f432;outline-offset:2px}
+@media(max-width:1000px){.scada-toolbar{overflow:auto}.scada-runtime-state{display:none}.scada-log{grid-template-columns:76px 40px 100px minmax(200px,1fr)}.scada-console-rows{overflow:auto}.scada-log{min-width:600px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

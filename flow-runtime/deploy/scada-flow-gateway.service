@@ -1,0 +1,25 @@
+[Unit]
+Description=SCADA Flow authenticated runtime control plane
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/scada-flow/runtime
+EnvironmentFile=/etc/scada-flow/gateway.env
+ExecStart=/usr/local/bin/node /opt/scada-flow/runtime/gateway.cjs
+Restart=on-failure
+RestartSec=5
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/scada-flow
+MemoryMax=192M
+CPUQuota=40%
+TasksMax=128
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

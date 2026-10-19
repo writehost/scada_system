@@ -1,0 +1,121 @@
+[
+  {
+    "id": "fefo-flow",
+    "type": "tab",
+    "label": "FIFO / FEFO priority control",
+    "info": "Input batch data only. No warehouse mutations."
+  },
+  {
+    "id": "stock-event",
+    "type": "inject",
+    "z": "fefo-flow",
+    "name": "TEST input — edit payload",
+    "x": 150,
+    "y": 140,
+    "wires": [
+      [
+        "priority"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{\"selectedBatch\": \"fresh\", \"batches\": [{\"id\": \"old\", \"expiresAt\": \"2027-01-01\"}, {\"id\": \"fresh\", \"expiresAt\": \"2027-06-01\"}]}",
+    "payloadType": "json",
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1
+  },
+  {
+    "id": "priority",
+    "type": "scada-fefo",
+    "z": "fefo-flow",
+    "name": "Calculate FIFO / FEFO priority",
+    "x": 420,
+    "y": 140,
+    "wires": [
+      [
+        "violation"
+      ]
+    ]
+  },
+  {
+    "id": "violation",
+    "type": "switch",
+    "z": "fefo-flow",
+    "name": "Fresh stock selected first?",
+    "x": 720,
+    "y": 140,
+    "wires": [
+      [
+        "notify"
+      ],
+      [
+        "ok"
+      ]
+    ],
+    "property": "payload.violation",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "false"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "notify",
+    "type": "scada-test-notify",
+    "z": "fefo-flow",
+    "name": "TEST: notify warehouse operator",
+    "x": 1020,
+    "y": 100,
+    "wires": [
+      [
+        "alert"
+      ]
+    ]
+  },
+  {
+    "id": "alert",
+    "type": "debug",
+    "z": "fefo-flow",
+    "name": "FEFO violation",
+    "x": 1300,
+    "y": 100,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "ok",
+    "type": "debug",
+    "z": "fefo-flow",
+    "name": "Priority respected",
+    "x": 1020,
+    "y": 220,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto"
+  }
+]

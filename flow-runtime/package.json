@@ -1,0 +1,20 @@
+{
+  "name": "scada-flow-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "http-proxy": "1.18.1",
+    "node-red": "5.0.8",
+    "node-red-contrib-modbus": "5.60.2",
+    "node-red-contrib-opcua": "0.2.355"
+  },
+  "overrides": {
+    "flatted": "3.4.4",
+    "lodash": "4.18.1"
+  }
+}

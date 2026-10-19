@@ -1,0 +1,154 @@
+[
+  {
+    "id": "downtime-flow",
+    "type": "tab",
+    "label": "Equipment downtime threshold",
+    "info": "Inject payload.running=false to start the native Trigger timer; true resets it. Notification is a test adapter."
+  },
+  {
+    "id": "line-event",
+    "type": "inject",
+    "z": "downtime-flow",
+    "name": "TEST input — edit payload",
+    "x": 150,
+    "y": 140,
+    "wires": [
+      [
+        "line-state"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{\"running\": false}",
+    "payloadType": "json",
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1
+  },
+  {
+    "id": "line-state",
+    "type": "switch",
+    "z": "downtime-flow",
+    "name": "Line running?",
+    "x": 380,
+    "y": 140,
+    "wires": [
+      [
+        "reset"
+      ],
+      [
+        "threshold"
+      ]
+    ],
+    "property": "payload.running",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "false"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "reset",
+    "type": "change",
+    "z": "downtime-flow",
+    "name": "Reset downtime timer",
+    "x": 640,
+    "y": 70,
+    "wires": [
+      [
+        "threshold"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "reset",
+        "pt": "msg",
+        "to": "true",
+        "tot": "bool"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "reg": false
+  },
+  {
+    "id": "threshold",
+    "type": "trigger",
+    "z": "downtime-flow",
+    "name": "Downtime exceeds 5 seconds",
+    "x": 690,
+    "y": 200,
+    "wires": [
+      [
+        "record"
+      ]
+    ],
+    "op1": "",
+    "op2": "Downtime threshold exceeded",
+    "op1type": "nul",
+    "op2type": "str",
+    "duration": "5",
+    "extend": false,
+    "overrideDelay": false,
+    "units": "s",
+    "reset": "",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1
+  },
+  {
+    "id": "record",
+    "type": "scada-record-event",
+    "z": "downtime-flow",
+    "name": "Save downtime event",
+    "x": 970,
+    "y": 200,
+    "wires": [
+      [
+        "notify"
+      ]
+    ]
+  },
+  {
+    "id": "notify",
+    "type": "scada-test-notify",
+    "z": "downtime-flow",
+    "name": "TEST: notify supervisor",
+    "x": 1200,
+    "y": 200,
+    "wires": [
+      [
+        "debug"
+      ]
+    ]
+  },
+  {
+    "id": "debug",
+    "type": "debug",
+    "z": "downtime-flow",
+    "name": "Downtime event",
+    "x": 1420,
+    "y": 200,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto"
+  }
+]

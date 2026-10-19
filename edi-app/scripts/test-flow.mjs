@@ -1,57 +1,55 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import Builder, { NODES, WIRES } from "../components/flow/generated/builder.model.js"
-import Templates, { T } from "../components/flow/generated/templates.model.js"
-import Alerts from "../components/flow/generated/mobile-alerts.model.js"
-import { simulateGraph, validateGraph } from "../lib/flow/demo.ts"
+import { environment, graph, permitted, withoutCredentials } from "../lib/flow/platform.ts"
+import security from "../../flow-runtime/security.cjs"
+import scada from "../../flow-runtime/nodes/node-red-contrib-scada-system/scada.js"
 
-function draft() {
-  return { schemaVersion: 1, name: "receiving.line-2", environment: "dev", nodes: NODES.map((n) => ({ id: n.id, name: n.title, enabled: true, position: { x: n.x, y: n.y }, config: Object.fromEntries(n.fields) })), edges: WIRES.map(([id, from, to, port]) => ({ id, from, to, port })) }
-}
-test("moving a node preserves graph connections and updates wire geometry", () => {
-  const model = new Builder({})
-  const before = model.renderVals().w.w1.d
-  model.moveTo("n1", 100, 120)
-  assert.notEqual(model.renderVals().w.w1.d, before)
-  assert.equal(model.renderVals().nodes.length, 9)
-  model.moveTo("n5", 90000, -1000)
-  assert.ok(model.state.pos.n5.x + 196 <= 904)
-  assert.ok(model.state.pos.n5.y >= 0)
+test("Flow publication roles enforce production boundaries",()=>{
+ for(const role of ["viewer","operator"])assert.equal(permitted(role,"deploy","dev"),false)
+ assert.equal(permitted("editor","deploy","dev"),true)
+ assert.equal(permitted("editor","deploy","production"),false)
+ assert.equal(permitted("admin","deploy","production"),true)
+ assert.equal(permitted("viewer","edit"),false)
+ assert.equal(permitted("operator","operate"),true)
+ assert.throws(()=>environment("other"))
 })
-test("keyboard dragging is usable without a pointer", () => {
-  const model = new Builder({}), before = model.state.pos.n1.x
-  model.renderVals().nodes.find((n) => n.id === "n1").key({ key: "ArrowRight", shiftKey: true, preventDefault() {} })
-  assert.equal(model.state.pos.n1.x, before + 32)
+test("FEFO excludes expired batches and rejects an expired selection",()=>{
+ const batches=[{id:"expired",expiresAt:"2025-01-01"},{id:"old",expiresAt:"2027-01-01"},{id:"fresh",expiresAt:"2028-01-01"}]
+ const result=scada.fefo({asOf:"2026-10-19",selectedBatch:"expired",batches})
+ assert.equal(result.preferredBatch,"old")
+ assert.equal(result.violation,true)
+ assert.deepEqual(result.expiredBatches.map(batch=>batch.id),["expired"])
+ assert.equal(scada.fefo({asOf:"2026-10-19",selectedBatch:"old",batches}).violation,false)
 })
-test("valid and reject sample payloads follow different switch branches", () => {
-  const valid = simulateGraph(draft(), { valid: true }).steps.map((step) => step.nodeId)
-  const invalid = simulateGraph(draft(), { valid: false }).steps.map((step) => step.nodeId)
-  assert.ok(valid.includes("n5") && !valid.includes("n8"))
-  assert.ok(invalid.includes("n8") && invalid.includes("n9") && !invalid.includes("n5"))
+test("Node-RED graphs preserve cycles but reject missing wires and duplicate ids",()=>{
+ const nodes=[{id:"a",type:"change",wires:[["b"]]},{id:"b",type:"switch",wires:[["a"]]}]
+ assert.deepEqual(graph(nodes),nodes)
+ assert.throws(()=>graph([...nodes,nodes[0]]))
+ assert.throws(()=>graph([{id:"a",type:"inject",wires:[["missing"]]}]))
+ assert.equal(withoutCredentials([{id:"s",type:"http request",credentials:{password:"fixture"}}])[0].credentials,undefined)
 })
-test("graph validation rejects dangling edges and cycles", () => {
-  const broken = draft(); broken.edges[0].to = "missing"
-  assert.throws(() => validateGraph(broken), /missing node/)
-  const cycle = draft(); cycle.edges.push({ id: "cycle", from: "n9", to: "n1", port: "out" })
-  assert.throws(() => validateGraph(cycle), /acyclic/)
-  assert.throws(() => simulateGraph(draft(), { valid: "yes" }), /boolean/)
+test("Runtime tokens are scoped to a project and environment",()=>{
+ const id="11111111-1111-4111-8111-111111111111",secret="test-only-control-secret"
+ const key=security.scopedKey(secret,id,"dev"),token=security.sign({id,environment:"dev",role:"editor"},key)
+ assert.equal(security.verify(token,key,id,"dev").role,"editor")
+ assert.equal(security.verify(token,key,id,"production"),null)
+ assert.equal(security.verify(token+"x",key,id,"dev"),null)
 })
-test("template filters and alert acknowledgment update the supplied models", () => {
-  const templates = new Templates({})
-  templates.renderVals().filters.find((filter) => filter.label === "Quality").pick()
-  assert.ok(templates.renderVals().cards.every((card) => card.area === "QUALITY"))
-  const alerts = new Alerts({}), before = alerts.renderVals().openCount
-  alerts.renderVals().alerts[0].ack()
-  assert.equal(alerts.renderVals().openCount, before - 1)
+test("Alternate native Admin API cannot bypass versions or production controls",()=>{
+ for(const role of ["viewer","editor","operator","admin"])for(const path of ["/flow","/flow/tab"])
+  assert.throws(()=>security.assertAdminRoute("POST",path,{role},"dev"))
+ assert.throws(()=>security.assertAdminRoute("POST","/flows/state",{role:"operator"},"production"))
 })
-
-test("importing a template creates an isolated, connected editable graph", () => {
-  const model = new Builder({}), original = new Builder({})
-  model.loadTemplate(T[1])
-  assert.equal(model.nodes.length, T[1].steps.length)
-  assert.equal(model.wires.length, model.nodes.length - 1)
-  model.moveTo(model.nodes[0].id, 80, 80)
-  assert.equal(original.nodes.length, 9)
-  assert.notEqual(model.state.pos[model.nodes[0].id].x, original.state.pos.n1.x)
-  validateGraph({ schemaVersion: 1, name: T[1].name, environment: "dev", nodes: model.nodes.map(n => ({id:n.id,name:n.title,enabled:true,position:model.state.pos[n.id],config:{}})), edges: model.wires.map(([id,from,to,port]) => ({id,from,to,port})) })
+test("Untrusted executable nodes are blocked while native Template remains usable",()=>{
+ const validate=(node,identity={role:"editor",allowCode:false})=>security.validateDeployment({rev:"current",flows:[{id:"test",...node}]},identity)
+ assert.throws(()=>validate({type:"exec"}))
+ assert.throws(()=>validate({type:"function",func:"return msg"}))
+ assert.throws(()=>validate({type:"OpcUa-Server"}))
+ assert.throws(()=>validate({type:"OpcUa-Client"}))
+ assert.throws(()=>validate({type:"file",filename:"/data/flows.json",filenameType:"str"}))
+ assert.throws(()=>validate({type:"file in",filename:"/data/files/../flows.json",filenameType:"str"}))
+ assert.doesNotThrow(()=>validate({type:"file",filename:"/data/files/events.json",filenameType:"str"}))
+ assert.equal(security.operation("GET","/hooks/trigger"),"operate")
+ assert.doesNotThrow(()=>validate({type:"template",format:"handlebars"}))
+ assert.doesNotThrow(()=>validate({type:"function",func:"return msg"},{role:"admin",allowCode:true}))
 })

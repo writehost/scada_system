@@ -32,3 +32,4 @@ android/captures/
 
 # Local browser comparison evidence
 /docs/design/scada-flow/verification/
+/flow-runtime/test-output/

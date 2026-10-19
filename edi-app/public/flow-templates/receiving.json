@@ -1,0 +1,174 @@
+[
+  {
+    "id": "receipt-flow",
+    "type": "tab",
+    "label": "Pallet receiving · safe test",
+    "disabled": false,
+    "info": "GS1 structure verification only. Test catalogue and cell fixtures are explicit. No WMS writes."
+  },
+  {
+    "id": "receipt-input",
+    "type": "inject",
+    "z": "receipt-flow",
+    "name": "TEST input — edit payload",
+    "x": 150,
+    "y": 140,
+    "wires": [
+      [
+        "read-gs1"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{\"datamatrix\": \"(01)04006381333931(21)SER001\", \"testCatalogue\": [{\"gtin\": \"04006381333931\", \"itemCode\": \"TEST-001\", \"name\": \"Test product\"}], \"testCells\": [{\"id\": \"TEST-A-01\", \"capacity\": 10, \"used\": 0}]}",
+    "payloadType": "json",
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1
+  },
+  {
+    "id": "read-gs1",
+    "type": "scada-gs1",
+    "z": "receipt-flow",
+    "name": "Read GS1 DataMatrix",
+    "x": 350,
+    "y": 140,
+    "wires": [
+      [
+        "verify-code"
+      ]
+    ]
+  },
+  {
+    "id": "verify-code",
+    "type": "scada-verify-gs1",
+    "z": "receipt-flow",
+    "name": "Verify GS1 structure",
+    "x": 590,
+    "y": 140,
+    "wires": [
+      [
+        "valid-switch"
+      ]
+    ]
+  },
+  {
+    "id": "valid-switch",
+    "type": "switch",
+    "z": "receipt-flow",
+    "name": "Is structurally valid?",
+    "x": 820,
+    "y": 140,
+    "wires": [
+      [
+        "lookup"
+      ],
+      [
+        "incident"
+      ]
+    ],
+    "property": "payload.valid",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "false"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "lookup",
+    "type": "scada-test-lookup",
+    "z": "receipt-flow",
+    "name": "TEST: get nomenclature",
+    "x": 1060,
+    "y": 100,
+    "wires": [
+      [
+        "cell"
+      ]
+    ]
+  },
+  {
+    "id": "cell",
+    "type": "scada-test-cell",
+    "z": "receipt-flow",
+    "name": "TEST: suggest storage cell",
+    "x": 1060,
+    "y": 180,
+    "wires": [
+      [
+        "accepted"
+      ]
+    ]
+  },
+  {
+    "id": "accepted",
+    "type": "debug",
+    "z": "receipt-flow",
+    "name": "Valid result — real Debug",
+    "x": 1320,
+    "y": 180,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "incident",
+    "type": "scada-record-event",
+    "z": "receipt-flow",
+    "name": "Record invalid-code incident",
+    "x": 1020,
+    "y": 300,
+    "wires": [
+      [
+        "notify"
+      ]
+    ]
+  },
+  {
+    "id": "notify",
+    "type": "scada-test-notify",
+    "z": "receipt-flow",
+    "name": "TEST: notification",
+    "x": 1260,
+    "y": 300,
+    "wires": [
+      [
+        "rejected"
+      ]
+    ]
+  },
+  {
+    "id": "rejected",
+    "type": "debug",
+    "z": "receipt-flow",
+    "name": "Invalid result — real Debug",
+    "x": 1480,
+    "y": 300,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto"
+  }
+]
