@@ -110,4 +110,3 @@
  function attach(){if(!window.RED||!RED.events){setTimeout(attach,50);return;}RED.events.on('flows:loaded',initialise);}
  attach();
 })();
-

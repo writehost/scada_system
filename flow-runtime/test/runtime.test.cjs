@@ -99,4 +99,3 @@ test('official Node-RED runtime: graph execution, real Debug, Subflows, HTTP, cr
  const metrics=await request('scada/metrics');assert.ok(metrics.data.received>0);assert.ok(metrics.data.delivered>0);
  fs.mkdirSync(path.join(__dirname,'../test-output'),{recursive:true});fs.writeFileSync(path.join(__dirname,'../test-output/runtime-evidence.json'),JSON.stringify({version:'5.0.8',metrics:metrics.data,dataDirectory:data,completedAt:new Date().toISOString()},null,2));
 });
-
