@@ -19,7 +19,7 @@
 }
 body{font-family:Geist,system-ui,sans-serif;background:#060708;color:#ecefe9}
 .red-ui-workspace-chart-background{fill:#070a08!important}.red-ui-workspace-chart-grid-line{stroke:#ffffff0d!important;fill:none!important}
-.red-ui-palette-label,.red-ui-node-label{color:#ecefe9!important}.scada-inspector{padding:14px;overflow:auto;height:100%;box-sizing:border-box}.scada-inspector nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}.scada-inspector button{background:#172014;color:#c6f432;border:1px solid #35452c;border-radius:6px;padding:7px;cursor:pointer}.scada-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px 'Geist Mono',monospace}.scada-inspector h3{font-size:15px;color:#c6f432}
+.red-ui-palette-label,.red-ui-node-label{color:#ecefe9!important}.scada-inspector{padding:14px;overflow:auto;height:100%;box-sizing:border-box}.scada-inspector nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px}.scada-inspector button{background:#172014;color:#c6f432;border:1px solid #35452c;border-radius:6px;padding:7px;cursor:pointer}.scada-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px 'Geist Mono',monospace;background:#080e09;color:#d4dfcc;border:1px solid #35452c;border-radius:7px;padding:10px}.scada-inspector code{background:transparent;color:#91a780;border:0}.scada-inspector h3{font-size:15px;color:#c6f432}
 #red-ui-header{border-bottom:1px solid #ffffff12;box-shadow:0 8px 30px #0005}
 #red-ui-main-container{top:98px!important;bottom:204px!important}
 .red-ui-palette-node{border-radius:9px!important;box-shadow:inset 0 1px 0 #ffffff0c,0 4px 14px #0004;color:#ecefe9!important}

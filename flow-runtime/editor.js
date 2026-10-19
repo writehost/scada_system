@@ -66,7 +66,7 @@
   async function render(){
    const node=selectionNodes()[0];current=node?.id;body.replaceChildren();
    if(!node){body.append(element('p','Select a node to inspect its configuration and real runtime messages.'));return;}
-   body.append(element('h3',node.name||node.type),element('code',node.id));
+   body.append(element('h3',node.name||(node.type.startsWith('subflow:')?RED.nodes.subflow(node.type.slice(8))?.name:node.type)||node.type),element('code',node.id));
    if(mode==='Properties'){
     body.append(element('p','Use the native node form to edit parameters, credentials and output rules.'),button('Edit properties',()=>RED.editor.edit(node)));
     const exported=RED.nodes.convertNode(node,{credentials:false});body.append(element('pre',JSON.stringify(exported,null,2)));
