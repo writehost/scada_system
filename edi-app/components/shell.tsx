@@ -56,6 +56,7 @@ export function useCounts() {
 }
 
 const NAV = [
+  { href: "/flow", label: "SCADA Flow", icon: GitBranch, key: "flow" },
   { href: "/", label: "Главная", icon: LayoutDashboard, key: "home" },
   { href: "/documents", label: "Документы", icon: Files, key: "documents", count: "tasks" },
   { href: "/documents/new", label: "Создать", icon: FilePlus2, key: "new", perm: "edi.doc.create" },

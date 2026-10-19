@@ -10,7 +10,9 @@
     "ensure": "node --experimental-strip-types scripts/ensure.ts",
     "test": "node --experimental-strip-types --test scripts/test-unit.ts scripts/test-security.ts",
     "test:e2e": "node --experimental-strip-types --test scripts/test-e2e.ts",
-    "worker": "node --experimental-strip-types scripts/worker.ts"
+    "worker": "node --experimental-strip-types scripts/worker.ts",
+    "lint:flow": "eslint app/flow components/flow lib/flow",
+    "test:flow": "node --experimental-strip-types --test scripts/test-flow.mjs"
   },
   "dependencies": {
     "crypto-pro": "^2.5.2",
@@ -27,7 +29,9 @@
     "@types/pg": "^8.15.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "eslint": "10.13.0",
     "tailwindcss": "^4.2.0",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "typescript-eslint": "8.71.2"
   }
 }

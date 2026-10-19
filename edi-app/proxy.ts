@@ -8,6 +8,8 @@ const PUBLIC = ["/login", "/api/health", "/api/auth/login", "/api/auth/providers
 export function proxy(req: NextRequest) {
   try { assertSameOrigin(req) } catch { return NextResponse.json({ error: "Запрос должен выполняться с сайта SCADA EDI" }, { status: 403 }) }
   const { pathname } = req.nextUrl
+  // Flow is a public sample-data showcase, with no production operations or API bypass.
+  if (pathname === "/flow" || pathname.startsWith("/flow/") || pathname.startsWith("/flow-assets/")) return NextResponse.next()
   if (PUBLIC.some((p) => pathname === p || pathname.startsWith(p))) return NextResponse.next()
   const hasCookie = Boolean(req.cookies.get("edi_session")?.value)
   const hasBearer = /^Bearer\s+\S+/i.test(req.headers.get("authorization") || "")

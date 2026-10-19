@@ -8,6 +8,7 @@ const nextConfig = {
   output: "standalone",
   outputFileTracingRoot: root,
   poweredByHeader: false,
+  devIndicators: false,
   serverExternalPackages: ["pg"],
   async headers() {
     return [
