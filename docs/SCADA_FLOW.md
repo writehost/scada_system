@@ -52,3 +52,5 @@ ln -sfn /opt/scada-edi/releases/20261014-02 /opt/scada-edi/current
 ```
 
 Local visual captures are in ignored `docs/design/scada-flow/verification/` to keep browser-specific binary output out of application source.
+
+Deployment verified on 2026-10-19: container healthy, all Flow routes HTTP 200, EDI health ready, SCADA ID/database enabled, protected EDI API HTTP 401 without credentials, EMS login HTTP 200. Public Builder local reject-branch simulation and browser console were checked. Application source commit: `5c6bb90` on local branch `codex/scada-flow`.
