@@ -1,0 +1,41 @@
+<script type="text/javascript">
+RED.nodes.registerType('scada-request-builder',{
+  category:'SCADA',color:'#b8d7e8',icon:'font-awesome/fa-exchange',inputs:1,outputs:2,
+  outputLabels:['Готовый JSON','Ошибка сопоставления'],
+  defaults:{name:{value:''},mapping:{value:''}},
+  label:function(){return this.name||'Конструктор запроса'},
+  paletteLabel:'Конструктор запроса',
+  oneditprepare:function(){
+    const input=document.getElementById('node-input-mapping')
+    const open=document.getElementById('scada-open-builder')
+    const summary=document.getElementById('scada-builder-summary')
+    const refresh=()=>{
+      try{summary.textContent=input.value?'Полей верхнего уровня: '+JSON.parse(input.value).length:'Шаблон реализации для 1С'}
+      catch{summary.textContent='Ошибка чтения схемы'}
+    }
+    refresh()
+    open.onclick=async()=>{
+      try{
+        const url=new URL('scada/mapping-editor.mjs',location.href)
+        const editor=await import(url.href)
+        if(input.isConnected)editor.show(input.value,value=>{
+          input.value=value
+          input.dispatchEvent(new Event('change',{bubbles:true}))
+          refresh()
+        })
+      }catch(e){summary.textContent='Редактор не открылся. '+e.message}
+    }
+  }
+})
+</script>
+<script type="text/html" data-template-name="scada-request-builder">
+  <div class="form-row"><label for="node-input-name">Название</label><input id="node-input-name" placeholder="Конструктор запроса"></div>
+  <input type="hidden" id="node-input-mapping">
+  <p id="scada-builder-summary"></p>
+  <button class="red-ui-button red-ui-button-primary" id="scada-open-builder" type="button">Настроить поля JSON</button>
+  <p>Первый выход передаёт JSON. Второй сохраняет документ и добавляет причину в msg.mappingError.</p>
+</script>
+<script type="text/html" data-help-name="scada-request-builder">
+  <p>Собирает тело запроса из msg.payload. Вставьте пример объекта JSON с одной образцовой строкой на таблицу, проверьте автоматически выбранные поля и назначьте оставшиеся. Тестовые значения из примера не сохраняются.</p>
+  <p>Примените схему, нажмите «Готово» и опубликуйте проект. Узел не выполняет запросы во внешние системы.</p>
+</script>

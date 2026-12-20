@@ -1,13 +1,13 @@
 [
   {
-    "id": "b3fccf9952bd493b",
+    "id": "3fe762e038af491e",
     "type": "tab",
     "label": "WMS · sale → final",
     "info": "Предпросмотр. Ничего не отправляется в 1С."
   },
   {
-    "id": "da44306917eb4580",
-    "z": "b3fccf9952bd493b",
+    "id": "03bf1b158a8742e3",
+    "z": "3fe762e038af491e",
     "type": "scada-wms-document",
     "name": "Этап документа",
     "documentType": "sale",
@@ -16,13 +16,13 @@
     "y": 80,
     "wires": [
       [
-        "eb893290165b420b"
+        "526a9a6f25ec4ca1"
       ]
     ]
   },
   {
-    "id": "0193f7d055e14f84",
-    "z": "b3fccf9952bd493b",
+    "id": "16192214f08c4452",
+    "z": "3fe762e038af491e",
     "type": "inject",
     "name": "Тестовые данные",
     "props": [
@@ -33,22 +33,22 @@
     "once": false,
     "repeat": "",
     "crontab": "",
-    "payload": "{\"eventId\":\"demo:1\",\"documentNo\":\"DEMO-1\",\"siteCode\":\"DEMO\",\"type\":{\"id\":\"sale\"},\"stage\":{\"id\":\"final\"},\"basis\":{\"name\":\"Пример\"},\"lines\":[{\"oneCCode\":\"DEMO-01\",\"qty\":12,\"uom\":\"шт\"},{\"oneCCode\":\"DEMO-02\",\"qty\":2.5,\"uom\":\"кг\"}]}",
+    "payload": "{\"eventId\":\"demo:1\",\"documentNo\":\"DEMO-1\",\"siteCode\":\"DEMO\",\"documentId\":\"123\",\"type\":{\"id\":\"sale\",\"name\":\"Пример формы\"},\"stage\":{\"id\":\"final\",\"name\":\"Пример этапа\"},\"fromStage\":\"review\",\"revision\":2,\"at\":\"2026-12-20T08:30:00Z\",\"basis\":{\"id\":\"contract\",\"name\":\"Пример\"},\"lines\":[{\"lineNo\":1,\"itemCode\":\"W01\",\"oneCCode\":\"DEMO-01\",\"qty\":12,\"uom\":\"шт\"},{\"lineNo\":2,\"itemCode\":\"W02\",\"oneCCode\":\"DEMO-02\",\"qty\":2.5,\"uom\":\"кг\"}]}",
     "payloadType": "json",
     "x": 155,
     "y": 170,
     "wires": [
       [
-        "eb893290165b420b"
+        "526a9a6f25ec4ca1"
       ]
     ]
   },
   {
-    "id": "eb893290165b420b",
-    "z": "b3fccf9952bd493b",
+    "id": "526a9a6f25ec4ca1",
+    "z": "3fe762e038af491e",
     "type": "switch",
-    "name": "Коды и количество",
-    "property": "$type(payload.lines) = \"array\" and $count(payload.lines) > 0 and $count(payload.lines[$type(oneCCode) = \"string\" and $trim(oneCCode) != \"\" and $type(qty) = \"number\" and qty > 0]) = $count(payload.lines)",
+    "name": "Проверить количество",
+    "property": "$type(payload.lines) = \"array\" and $count(payload.lines) > 0 and $count(payload.lines[$type(qty) = \"number\" and qty > 0]) = $count(payload.lines)",
     "propertyType": "jsonata",
     "outputs": 2,
     "rules": [
@@ -65,38 +65,34 @@
     "y": 120,
     "wires": [
       [
-        "74c6ad401beb4e37"
+        "e5ff034498c54760"
       ],
       [
-        "e906371718204b0f"
+        "8c7740d675b6486d"
       ]
     ]
   },
   {
-    "id": "74c6ad401beb4e37",
-    "z": "b3fccf9952bd493b",
-    "type": "change",
-    "name": "Поля 1С",
-    "rules": [
-      {
-        "t": "set",
-        "p": "payload",
-        "pt": "msg",
-        "to": "{\"ИдентификаторСобытия\":payload.eventId,\"Номер\":payload.documentNo,\"Склад\":payload.siteCode,\"Основание\":payload.basis.name,\"Товары\":[payload.lines.{\"Код\":oneCCode,\"Количество\":qty,\"Единица\":uom}]}",
-        "tot": "jsonata"
-      }
-    ],
-    "x": 635,
+    "id": "e5ff034498c54760",
+    "z": "3fe762e038af491e",
+    "type": "scada-request-builder",
+    "name": "Конструктор запроса",
+    "mapping": "",
+    "outputs": 2,
+    "x": 665,
     "y": 90,
     "wires": [
       [
-        "7c1f31cc274d41bc"
+        "272176caa7594f9d"
+      ],
+      [
+        "8c7740d675b6486d"
       ]
     ]
   },
   {
-    "id": "7c1f31cc274d41bc",
-    "z": "b3fccf9952bd493b",
+    "id": "272176caa7594f9d",
+    "z": "3fe762e038af491e",
     "type": "debug",
     "name": "Предпросмотр 1С",
     "active": true,
@@ -104,21 +100,21 @@
     "console": false,
     "complete": "payload",
     "targetType": "msg",
-    "x": 860,
+    "x": 955,
     "y": 90,
     "wires": []
   },
   {
-    "id": "e906371718204b0f",
-    "z": "b3fccf9952bd493b",
+    "id": "8c7740d675b6486d",
+    "z": "3fe762e038af491e",
     "type": "debug",
     "name": "Проверить строки",
     "active": true,
     "tosidebar": true,
     "console": false,
-    "complete": "payload",
-    "targetType": "msg",
-    "x": 670,
+    "complete": "true",
+    "targetType": "full",
+    "x": 930,
     "y": 185,
     "wires": []
   }
