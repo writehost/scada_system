@@ -1,0 +1,17 @@
+<script type="text/javascript">
+RED.nodes.registerType('scada-wms-document',{
+  category:'SCADA',color:'#c6dfca',icon:'font-awesome/fa-file-text-o',
+  inputs:0,outputs:1,
+  defaults:{name:{value:''},documentType:{value:'sale',required:true},stage:{value:'',required:true}},
+  label:function(){return this.name||'Документ WMS · '+this.stage}
+})
+</script>
+<script type="text/html" data-template-name="scada-wms-document">
+  <div class="form-row"><label for="node-input-name">Название</label><input id="node-input-name"></div>
+  <div class="form-row"><label for="node-input-documentType">ID формы</label><input id="node-input-documentType"></div>
+  <div class="form-row"><label for="node-input-stage">ID этапа</label><input id="node-input-stage"></div>
+  <p>Скопируйте идентификаторы из раздела «Автоматизация» WMS. Новая нода читает журнал с начала.</p>
+</script>
+<script type="text/html" data-help-name="scada-wms-document">
+  <p>Передаёт переходы вперёд на выбранный этап. В msg.payload приходит документ со строками, в msg.topic — идентификатор события. Повтор возможен после перезапуска. Внешние операции должны проверять eventId.</p>
+</script>

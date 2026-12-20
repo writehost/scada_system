@@ -13,6 +13,7 @@ delete process.env.FLOW_RUNTIME_KEY;delete process.env.FLOW_CONTROL_SECRET;
 const data=process.env.FLOW_DATA_DIR||'/data';fs.mkdirSync(data,{recursive:true});
 fs.mkdirSync(path.join(data,'files'),{recursive:true});
 require('./nodes/node-red-contrib-scada-system/scada.js').configureRuntime({project,environment,key,url:process.env.FLOW_CONNECTOR_URL||''});
+require('./nodes/node-red-contrib-scada-system/documents.js').configureRuntime({project,environment,key,url:process.env.FLOW_CONNECTOR_URL||''});
 const app=express(),server=http.createServer(app);
 const metrics={received:0,delivered:0,errors:0,warnings:0,startedAt:Date.now()};let ready=false;
 const deployment={revision:null,completedAt:null};

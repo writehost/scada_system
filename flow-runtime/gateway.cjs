@@ -97,6 +97,10 @@ async function deploy(req,target,id,env,identity,input,label){
 }
 async function handle(req,res){
  const url=new URL(req.url,origin);
+ if(url.pathname==='/internal/connector/documents'&&req.method==='POST'){
+  const result=await require('./document-feed.cjs').documentFeed(await body(req),req.headers['x-scada-runtime-token'],secret);
+  return json(res,result.status,result);
+ }
  if(url.pathname==='/internal/connector/wms'&&req.method==='POST'){
   const input=await body(req),token=req.headers['x-scada-runtime-token'];
   const identity=require('./security.cjs').verify(token,scopedKey(secret,input.project,input.environment),input.project,input.environment);

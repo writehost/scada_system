@@ -1,0 +1,125 @@
+[
+  {
+    "id": "b3fccf9952bd493b",
+    "type": "tab",
+    "label": "WMS · sale → final",
+    "info": "Предпросмотр. Ничего не отправляется в 1С."
+  },
+  {
+    "id": "da44306917eb4580",
+    "z": "b3fccf9952bd493b",
+    "type": "scada-wms-document",
+    "name": "Этап документа",
+    "documentType": "sale",
+    "stage": "final",
+    "x": 155,
+    "y": 80,
+    "wires": [
+      [
+        "eb893290165b420b"
+      ]
+    ]
+  },
+  {
+    "id": "0193f7d055e14f84",
+    "z": "b3fccf9952bd493b",
+    "type": "inject",
+    "name": "Тестовые данные",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "once": false,
+    "repeat": "",
+    "crontab": "",
+    "payload": "{\"eventId\":\"demo:1\",\"documentNo\":\"DEMO-1\",\"siteCode\":\"DEMO\",\"type\":{\"id\":\"sale\"},\"stage\":{\"id\":\"final\"},\"basis\":{\"name\":\"Пример\"},\"lines\":[{\"oneCCode\":\"DEMO-01\",\"qty\":12,\"uom\":\"шт\"},{\"oneCCode\":\"DEMO-02\",\"qty\":2.5,\"uom\":\"кг\"}]}",
+    "payloadType": "json",
+    "x": 155,
+    "y": 170,
+    "wires": [
+      [
+        "eb893290165b420b"
+      ]
+    ]
+  },
+  {
+    "id": "eb893290165b420b",
+    "z": "b3fccf9952bd493b",
+    "type": "switch",
+    "name": "Коды и количество",
+    "property": "$type(payload.lines) = \"array\" and $count(payload.lines) > 0 and $count(payload.lines[$type(oneCCode) = \"string\" and $trim(oneCCode) != \"\" and $type(qty) = \"number\" and qty > 0]) = $count(payload.lines)",
+    "propertyType": "jsonata",
+    "outputs": 2,
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "x": 405,
+    "y": 120,
+    "wires": [
+      [
+        "74c6ad401beb4e37"
+      ],
+      [
+        "e906371718204b0f"
+      ]
+    ]
+  },
+  {
+    "id": "74c6ad401beb4e37",
+    "z": "b3fccf9952bd493b",
+    "type": "change",
+    "name": "Поля 1С",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"ИдентификаторСобытия\":payload.eventId,\"Номер\":payload.documentNo,\"Склад\":payload.siteCode,\"Основание\":payload.basis.name,\"Товары\":[payload.lines.{\"Код\":oneCCode,\"Количество\":qty,\"Единица\":uom}]}",
+        "tot": "jsonata"
+      }
+    ],
+    "x": 635,
+    "y": 90,
+    "wires": [
+      [
+        "7c1f31cc274d41bc"
+      ]
+    ]
+  },
+  {
+    "id": "7c1f31cc274d41bc",
+    "z": "b3fccf9952bd493b",
+    "type": "debug",
+    "name": "Предпросмотр 1С",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 860,
+    "y": 90,
+    "wires": []
+  },
+  {
+    "id": "e906371718204b0f",
+    "z": "b3fccf9952bd493b",
+    "type": "debug",
+    "name": "Проверить строки",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 670,
+    "y": 185,
+    "wires": []
+  }
+]
