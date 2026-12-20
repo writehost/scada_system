@@ -70,7 +70,7 @@ test("WMS graph runs in native Node-RED and routes a document into preview", {ti
  const watch=await watcher()
  t.after(()=>watch.ws.close())
  await deploy(require("./document-graph.json"))
- const valid=await watch.wait("Предпросмотр 1С")
+ const valid=await watch.wait("JSON или ответ 1С")
  assert.match(JSON.stringify(valid),/TEST-01/)
  const bad=await watch.wait("Проверить строки")
  assert.match(JSON.stringify(bad),/1:15:2/)

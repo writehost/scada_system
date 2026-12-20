@@ -97,6 +97,13 @@ async function deploy(req,target,id,env,identity,input,label){
 }
 async function handle(req,res){
  const url=new URL(req.url,origin);
+ if(url.pathname==='/internal/connector/http'&&req.method==='POST'){
+  const input=await body(req);
+  try{
+   const result=await require('./http-connector.cjs').execute(input,req.headers['x-scada-runtime-token'],secret);
+   return json(res,200,result);
+  }catch{return json(res,500,{error:'Проверьте конфигурацию HTTP на шлюзе'});}
+ }
  if(url.pathname==='/internal/connector/documents'&&req.method==='POST'){
   const result=await require('./document-feed.cjs').documentFeed(await body(req),req.headers['x-scada-runtime-token'],secret);
   return json(res,result.status,result);
@@ -128,6 +135,10 @@ async function handle(req,res){
  if(!editor && relative==='stop' && req.method==='POST'){
   if(!permission(identity.role,env==='production'?'admin':'operate',env))throw fail(403,'Stop permission denied');
   if(local)await local.stop(id,env);else await command(['stop','--time','20',names(id,env).container]);running.delete(scope(id,env));return json(res,200,{state:'stopped'});
+ }
+ if(editor && relative==='scada/http-profiles' && req.method==='GET'){
+  try{return json(res,200,require('./http-connector.cjs').options(id,env));}
+  catch{return json(res,500,{error:'Проверьте FLOW_HTTP_PROFILES'});}
  }
  if(editor && relative==='scada/draft')return json(res,200,await api(req,`projects/${id}/draft?env=${env}`,req.method==='GET'?'GET':'PUT',req.method==='GET'?undefined:await body(req)));
  if(editor && relative==='scada/policy')return json(res,200,await api(req,`projects/${id}?env=${env}`,req.method==='GET'?'GET':'PUT',req.method==='GET'?undefined:await body(req)));

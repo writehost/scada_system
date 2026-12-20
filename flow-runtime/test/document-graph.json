@@ -1,13 +1,13 @@
 [
   {
-    "id": "3fe762e038af491e",
+    "id": "6ee6b789d7084b6d",
     "type": "tab",
     "label": "WMS · sale → final",
-    "info": "Предпросмотр. Ничего не отправляется в 1С."
+    "info": "HTTP изначально выключен. Перед включением проверьте историю событий."
   },
   {
-    "id": "03bf1b158a8742e3",
-    "z": "3fe762e038af491e",
+    "id": "b6ccd7a02f1e4b9c",
+    "z": "6ee6b789d7084b6d",
     "type": "scada-wms-document",
     "name": "Этап документа",
     "documentType": "sale",
@@ -16,18 +16,23 @@
     "y": 80,
     "wires": [
       [
-        "526a9a6f25ec4ca1"
+        "6c9489e1e0b041a5"
       ]
     ]
   },
   {
-    "id": "16192214f08c4452",
-    "z": "3fe762e038af491e",
+    "id": "2702d68b91ae4d2b",
+    "z": "6ee6b789d7084b6d",
     "type": "inject",
     "name": "Тестовые данные",
     "props": [
       {
         "p": "payload"
+      },
+      {
+        "p": "scadaDemo",
+        "v": "true",
+        "vt": "bool"
       }
     ],
     "once": false,
@@ -39,13 +44,13 @@
     "y": 170,
     "wires": [
       [
-        "526a9a6f25ec4ca1"
+        "6c9489e1e0b041a5"
       ]
     ]
   },
   {
-    "id": "526a9a6f25ec4ca1",
-    "z": "3fe762e038af491e",
+    "id": "6c9489e1e0b041a5",
+    "z": "6ee6b789d7084b6d",
     "type": "switch",
     "name": "Проверить количество",
     "property": "$type(payload.lines) = \"array\" and $count(payload.lines) > 0 and $count(payload.lines[$type(qty) = \"number\" and qty > 0]) = $count(payload.lines)",
@@ -65,16 +70,16 @@
     "y": 120,
     "wires": [
       [
-        "e5ff034498c54760"
+        "b16511faf3464133"
       ],
       [
-        "8c7740d675b6486d"
+        "96c17a0218f24430"
       ]
     ]
   },
   {
-    "id": "e5ff034498c54760",
-    "z": "3fe762e038af491e",
+    "id": "b16511faf3464133",
+    "z": "6ee6b789d7084b6d",
     "type": "scada-request-builder",
     "name": "Конструктор запроса",
     "mapping": "",
@@ -83,30 +88,52 @@
     "y": 90,
     "wires": [
       [
-        "272176caa7594f9d"
+        "d4c330423cee43d9"
       ],
       [
-        "8c7740d675b6486d"
+        "96c17a0218f24430"
       ]
     ]
   },
   {
-    "id": "272176caa7594f9d",
-    "z": "3fe762e038af491e",
+    "id": "d4c330423cee43d9",
+    "z": "6ee6b789d7084b6d",
+    "type": "scada-http",
+    "profile": "",
+    "live": false,
+    "timeout": 10,
+    "retries": 0,
+    "extra": "{}",
+    "successField": "",
+    "successValue": "",
+    "x": 920,
+    "y": 90,
+    "wires": [
+      [
+        "fdf5e54fff704df3"
+      ],
+      [
+        "96c17a0218f24430"
+      ]
+    ]
+  },
+  {
+    "id": "fdf5e54fff704df3",
+    "z": "6ee6b789d7084b6d",
     "type": "debug",
-    "name": "Предпросмотр 1С",
+    "name": "JSON или ответ 1С",
     "active": true,
     "tosidebar": true,
     "console": false,
     "complete": "payload",
     "targetType": "msg",
-    "x": 955,
+    "x": 1160,
     "y": 90,
     "wires": []
   },
   {
-    "id": "8c7740d675b6486d",
-    "z": "3fe762e038af491e",
+    "id": "96c17a0218f24430",
+    "z": "6ee6b789d7084b6d",
     "type": "debug",
     "name": "Проверить строки",
     "active": true,

@@ -21,6 +21,12 @@ const handler = route(async ({ client, actor, req }) => {
         COALESCE(m.role, CASE WHEN $3 THEN 'admin' END) AS role
         FROM flow_projects p LEFT JOIN flow_members m ON m.project_id=p.id AND m.user_id=$2::bigint
         WHERE p.site_id=$1 AND p.deleted_at IS NULL AND (m.role IS NOT NULL OR $3) ORDER BY p.created_at DESC`, [actor.siteId, actor.userId, actor.roles.includes("edi_admin")])
+      if (url.pathname === "/api/flow/projects" && url.searchParams.get("picker") === "wms") {
+        return Response.json({ projects: result.rows.map(({id,name}) => ({id,name})) }, { headers: {
+          "Access-Control-Allow-Origin": "https://wms.scadasystem.io",
+          "Access-Control-Allow-Credentials": "true", "Cache-Control": "private, no-store",
+        } })
+      }
       return { projects: result.rows, organization: actor.orgName, canCreate: actor.roles.includes("edi_admin"), userId: actor.userId }
     }
   }

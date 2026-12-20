@@ -1,0 +1,77 @@
+<script type="text/javascript">
+RED.nodes.registerType('scada-http',{
+  category:'SCADA',color:'#b8d7e8',icon:'font-awesome/fa-paper-plane',inputs:1,outputs:2,
+  label:function(){return (this.live?'Отправка · ':'Проверка · ')+(this.profile||'HTTP')},
+  paletteLabel:'HTTP-запрос',
+  outputLabels:['Успех или проверка','Ошибка HTTP или ответа'],
+  defaults:{
+    name:{value:''},profile:{value:''},live:{value:false,validate:function(v){return !v||!!this.profile}},
+    timeout:{value:10,validate:v=>Number.isInteger(+v)&&+v>=1&&+v<=30},
+    retries:{value:0,validate:v=>Number.isInteger(+v)&&+v>=0&&+v<=3},
+    successField:{value:''},successValue:{value:''},extra:{value:'{}'}
+  },
+  oneditprepare:function(){
+    const node=this
+    const input=id=>document.getElementById('node-input-'+id)
+    const profile=input('profile'), extra=input('extra'), live=input('live')
+    const info=document.getElementById('scada-http-info')
+    const rows=document.getElementById('scada-http-headers')
+    let values=JSON.parse(node.extra||'{}')
+    const render=list=>{
+      const p=list.find(p=>p.id===profile.value)
+      rows.replaceChildren()
+      live.disabled=!p
+      if(!p)live.checked=false
+      input('retries').disabled=!p?.retry
+      if(!p?.retry)input('retries').value='0'
+      info.textContent=p?p.method+' '+p.url+' · '+p.auth+(p.retry?' · защита от дублей':''):
+        list.length?'Выберите подключение.':'Нет подключений. Проверьте FLOW_HTTP_PROFILES на шлюзе.'
+      const headers=Object.create(null)
+      for(const h of p?.headers||[]){
+        const label=document.createElement('label'),field=document.createElement('input')
+        label.textContent=h
+        field.placeholder='Значение без секретов'
+        field.value=values[h]||''
+        if(field.value)headers[h]=field.value
+        field.oninput=()=>{
+          if(field.value)headers[h]=field.value
+          else delete headers[h]
+          extra.value=JSON.stringify(headers)
+        }
+        rows.append(label,field,document.createElement('br'))
+      }
+      extra.value=JSON.stringify(headers)
+    }
+    const original=node.profile||''
+    if(original)profile.add(new Option(original,original,true,true))
+    live.disabled=true
+    info.textContent='Загружаем подключения…'
+    fetch(new URL('scada/http-profiles',location.href),{cache:'no-store'}).then(async r=>{
+      if(!r.ok)throw Error()
+      const list=await r.json()
+      if(!profile.isConnected)return
+      for(const p of list)if(p.id!==original)profile.add(new Option(p.id,p.id))
+      profile.onchange=()=>{live.checked=false;values={};render(list)}
+      if(!original||list.some(p=>p.id===original))render(list)
+      else info.textContent='Подключение недоступно. Выберите другой профиль.'
+    }).catch(()=>{info.textContent='Шлюз недоступен. Проверьте подключение Flow.'})
+  }
+})
+</script>
+<script type="text/html" data-template-name="scada-http">
+  <div class="form-row"><label for="node-input-profile">Профиль</label><select id="node-input-profile"><option value="">Без отправки</option></select></div>
+  <div id="scada-http-info" class="form-tips" style="overflow-wrap:anywhere;margin-bottom:16px"></div>
+  <div class="form-row"><label for="node-input-timeout">Таймаут, с</label><input id="node-input-timeout" type="number" min="1" max="30" style="width:75px">
+  <label for="node-input-retries">Повторы</label><input type="number" id="node-input-retries" min="0" max="3" style="width:65px"></div>
+  <input type="hidden" id="node-input-extra">
+  <div class="form-row" id="scada-http-headers"></div>
+  <h4>Успешный ответ</h4>
+  <p>HTTP 2xx. При необходимости укажите поле JSON и ожидаемое значение.</p>
+  <div class="form-row"><label for="node-input-successField">Поле</label><input id="node-input-successField" placeholder="Например, success"></div>
+  <div class="form-row"><label for="node-input-successValue">Значение</label><input id="node-input-successValue" placeholder="Например, true"></div>
+  <div class="form-row"><label style="width:auto"><input style="width:auto" type="checkbox" id="node-input-live"> Отправлять документы после Deploy</label></div>
+  <p>Тестовая кнопка WMS всегда работает без отправки. Перед включением проверьте историю журнала и защиту от повторов.</p>
+</script>
+<script type="text/html" data-help-name="scada-http">
+  <p>Отправляет msg.payload как JSON. Профиль шлюза задаёт метод, URL, авторизацию и разрешённые заголовки. Для защиты от дублей нужен стабильный msg.topic. Первый выход возвращает ответ в msg.payload, второй — ошибку в msg.httpError. В режиме проверки исходный JSON остаётся в msg.payload.</p>
+</script>
